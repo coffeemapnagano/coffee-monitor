@@ -41,9 +41,10 @@ jobs:
           # dataディレクトリを強制的に追加（gitignore対策）
           git add -f data/
           
-          # 変更がある場合のみコミット
+          # 変更がある場合のみコミット（他の更新と競合しないよう rebase してから push）
           if ! git diff --staged --quiet; then
             git commit -m "Update shop data: $(date +'%Y-%m-%d')"
+            git pull --rebase origin main
             git push
           else
             echo "No changes to commit"
