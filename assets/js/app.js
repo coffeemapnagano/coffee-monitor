@@ -268,6 +268,12 @@
       b.setAttribute('aria-current', b.getAttribute('data-nav-mode') === state.mode ? 'true' : 'false');
     });
 
+    var activeDock = state.onlyFav ? 'fav' : (state.pref === '長野県' ? 'nagano' : state.mode);
+    document.querySelectorAll('[data-dock]').forEach(function (b) {
+      if (b.getAttribute('data-dock') === activeDock) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    });
+
     var list = state.shops.filter(function (s) {
       if (state.mode === 'updated' && !state.updatedMap.has(s.id)) return false;
       if (state.pref && s.prefecture !== state.pref) return false;
@@ -383,6 +389,25 @@
   });
 
   document.addEventListener('click', function (e) {
+    var dockBtn = e.target.closest('[data-dock]');
+    if (dockBtn) {
+      var kind = dockBtn.getAttribute('data-dock');
+      if (kind === 'updated') resetFilters('updated');
+      else if (kind === 'all') resetFilters('all');
+      else if (kind === 'nagano') {
+        resetFilters('all');
+        state.pref = '長野県';
+        prefSel.value = '長野県';
+        render();
+      } else if (kind === 'fav') {
+        resetFilters('all');
+        state.onlyFav = true;
+        render();
+      }
+      document.getElementById('controls').scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+
     var navMode = e.target.closest('[data-nav-mode]');
     if (navMode) {
       e.preventDefault();
